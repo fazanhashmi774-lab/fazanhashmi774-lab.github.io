@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pakistan AI — Pakistan Ka Apna AI</title>
+<meta name="description" content="Pakistan AI by Faizan Hashmi. Chat, CV, letters, captions, business names, hisaab aur Pakistan ki maloomat — Roman Urdu aur English mein.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#046a38">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--bg:#f7f7f5;--panel:#fff;--text:#1a1a1a;--muted:#6b7280;--green:#046a38;--green2:#0a8a4a;--border:#e5e7eb;--user:#046a38;--side:#0b3d24}
+body.dark{--bg:#111827;--panel:#1f2937;--text:#f9fafb;--muted:#9ca3af;--border:#374151;--side:#052e1b}
+body{background:var(--bg);color:var(--text);height:100dvh;display:flex;overflow:hidden}
+#side{width:270px;background:var(--side);color:#fff;display:flex;flex-direction:column;padding:14px;gap:10px}
+#side h1{font-size:22px} #side .sub{font-size:12px;opacity:.85}
+.btn{background:var(--green2);color:#fff;border:0;padding:11px;border-radius:10px;cursor:pointer;font-weight:700;width:100%}
+.btn:hover{filter:brightness(1.1)}
+#chats{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.chatitem{background:rgba(255,255,255,.1);padding:10px;border-radius:9px;cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatitem.active{background:rgba(255,255,255,.25)}
+.sidefoot{font-size:12px;opacity:.9;line-height:1.5}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:var(--panel);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px}
+header b{font-size:18px} header span{color:var(--muted);font-size:13px}
+header .sp{flex:1}
+.iconbtn{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:8px 11px;cursor:pointer;font-weight:600}
+#msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:900px;width:100%;margin:0 auto}
+.msg{max-width:85%;padding:13px 16px;border-radius:16px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:var(--user);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--panel);border:1px solid var(--border);border-bottom-left-radius:4px}
+.welcome{text-align:center;margin:auto;max-width:640px}
+.welcome h2{font-size:34px;margin-bottom:8px}.welcome p{color:var(--muted);margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.chip{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--green2)}
+#composer{padding:14px;background:var(--panel);border-top:1px solid var(--border)}
+#composer .row{max-width:900px;margin:0 auto;display:flex;gap:9px}
+#input{flex:1;padding:13px 16px;border:1px solid var(--border);border-radius:14px;background:var(--bg);color:var(--text);font-size:16px;resize:none;max-height:120px}
+#send{background:var(--green);color:#fff;border:0;border-radius:14px;padding:0 20px;font-weight:800;cursor:pointer}
+.note{text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+dialog{border:0;border-radius:16px;padding:22px;max-width:440px;width:92%;background:var(--panel);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog input,dialog select{width:100%;padding:11px;margin:8px 0 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)}
+#menuBtn{display:none}
+@media(max-width:760px){#side{position:fixed;z-index:20;height:100dvh;left:-280px;transition:.25s}#side.open{left:0}#menuBtn{display:block}.msg{max-width:94%}}
+</style></head><body>
+<aside id="side">
+<h1>🇵🇰 Pakistan AI</h1><div class="sub">Pakistan ka apna AI</div>
+<button class="btn" onclick="newChat()">+ Naya Chat</button>
+<div id="chats"></div>
+<button class="btn" style="background:rgba(255,255,255,.15)" onclick="document.getElementById('settings').showModal()">⚙️ Settings / AI Engine</button>
+<div class="sidefoot">Founder &amp; Owner<br><b>Faizan Hashmi</b><br>Made in Pakistan 🇵🇰</div>
+</aside>
+<main>
+<header><button class="iconbtn" id="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+<div><b>Pakistan AI</b><br><span id="tagline">Roman Urdu aur English mein madad</span></div><div class="sp"></div>
+<button class="iconbtn" onclick="toggleLang()" id="langBtn">اردو Roman</button>
+<button class="iconbtn" onclick="toggleDark()" id="darkBtn">🌙</button></header>
+<div id="msgs"></div>
+<div id="composer"><div class="row">
+<button class="iconbtn" onclick="voice()" title="Bol kar likho">🎤</button>
+<textarea id="input" rows="1" placeholder="Pakistan AI se kuch poochho..."></textarea>
+<button id="send" onclick="send()">Bhejo ➤</button></div>
+<div class="note">Pakistan AI — Founder &amp; Owner: Faizan Hashmi. Jawab check kar lena, khaas tor par ahem kaam mein.</div></div>
+</main>
+<dialog id="settings"><h3>⚙️ AI Engine Settings</h3>
+<p style="color:var(--muted);font-size:14px;margin-top:8px">Asal AI engine jorne ke liye yahan API key lagao. Key sirf tumhare browser mein save hoti hai, kahin bheji nahi jati jab tak tum khud engine on na karo. Baghair key ke bhi built-in tools kaam karte hain.</p>
+<label>API Key</label><input id="apiKey" type="password" placeholder="sk-...">
+<label>Model</label><select id="model"><option>gpt-4o-mini</option><option>gpt-4o</option></select>
+<button class="btn" onclick="saveSettings()">Save Karo</button>
+<button class="btn" style="background:#6b7280;margin-top:8px" onclick="document.getElementById('settings').close()">Band Karo</button></dialog>
+<script>
+let lang=localStorage.getItem('pai_lang')||'ur';
+let chats=JSON.parse(localStorage.getItem('pai_chats')||'[]');
+let cur=chats[0]?.id||null;
+if(localStorage.getItem('pai_dark')==='1')document.body.classList.add('dark');
+document.getElementById('apiKey').value=localStorage.getItem('pai_key')||'';
+function save(){localStorage.setItem('pai_chats',JSON.stringify(chats.slice(0,30)))}
+function curChat(){return chats.find(c=>c.id===cur)}
+function newChat(){const c={id:Date.now(),title:'Naya Chat',msgs:[]};chats.unshift(c);cur=c.id;save();render();document.getElementById('side').classList.remove('open')}
+function render(){
+ const box=document.getElementById('chats');box.innerHTML='';
+ chats.forEach(c=>{const d=document.createElement('div');d.className='chatitem'+(c.id===cur?' active':'');d.textContent=c.title;d.onclick=()=>{cur=c.id;render()};box.appendChild(d)});
+ const m=document.getElementById('msgs');m.innerHTML='';
+ const c=curChat();
+ if(!c||!c.msgs.length){m.innerHTML=`<div class="welcome"><h2>🇵🇰 Assalam-o-Alaikum!</h2><p>Main Pakistan AI hun. CV, letter, caption, business name, hisaab, tarjuma aur Pakistan ki maloomat mein madad karta hun.</p><div class="chips">
+ ${['Mera CV banao','Caption likho','Business name do','5000 ka 15% kitna hai?','Pakistan ka capital kya hai?','Nokri ka mashwara do','Kashmir ke baare mein batao','Letter likho'].map(s=>`<button class="chip" onclick="quick('${s}')">${s}</button>`).join('')}
+ </div></div>`;return}
+ c.msgs.forEach(x=>addMsg(x.role,x.text,false));m.scrollTop=m.scrollHeight;
+}
+function addMsg(role,text,scroll=true){const m=document.getElementById('msgs');const w=m.querySelector('.welcome');if(w)w.remove();
+ const d=document.createElement('div');d.className='msg '+role;d.textContent=text;m.appendChild(d);if(scroll)m.scrollTop=m.scrollHeight;return d}
+function quick(s){document.getElementById('input').value=s;send()}
+async function send(){const inp=document.getElementById('input');const text=inp.value.trim();if(!text)return;inp.value='';
+ if(!curChat())newChat();const c=curChat();c.msgs.push({role:'user',text});if(c.msgs.length===1)c.title=text.slice(0,40);save();render();
+ const typing=addMsg('ai','Pakistan AI likh raha hai...');
+ let reply;
+ try{reply=await answer(text)}catch(e){reply='Maafi, kuch masla ho gaya. Dobara try karo.'}
+ typing.textContent='';let i=0;const iv=setInterval(()=>{typing.textContent=reply.slice(0,i+=4);document.getElementById('msgs').scrollTop=1e9;if(i>=reply.length)clearInterval(iv)},12);
+ c.msgs.push({role:'ai',text:reply});save();renderChatsOnly();
+}
+function renderChatsOnly(){const box=document.getElementById('chats');box.innerHTML='';chats.forEach(c=>{const d=document.createElement('div');d.className='chatitem'+(c.id===cur?' active':'');d.textContent=c.title;d.onclick=()=>{cur=c.id;render()};box.appendChild(d)})}
+document.getElementById('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('pai_dark',document.body.classList.contains('dark')?'1':'0')}
+function toggleLang(){lang=lang==='ur'?'en':'ur';localStorage.setItem('pai_lang',lang);
+ document.getElementById('tagline').textContent=lang==='ur'?'Roman Urdu aur English mein madad':'Help in Roman Urdu and English';
+ document.getElementById('input').placeholder=lang==='ur'?'Pakistan AI se kuch poochho...':'Ask Pakistan AI anything...'}
+function saveSettings(){localStorage.setItem('pai_key',document.getElementById('apiKey').value.trim());localStorage.setItem('pai_model',document.getElementById('model').value);document.getElementById('settings').close();alert('Save ho gaya. Key sirf tumhare browser mein hai.')}
+function voice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Is browser mein voice input nahi hai. Chrome try karo.');return}
+ const r=new SR();r.lang='ur-PK';r.onresult=e=>{document.getElementById('input').value=e.results[0][0].transcript};r.start()}
+async function answer(q){
+ const key=localStorage.getItem('pai_key');
+ const local=localAnswer(q);
+ if(key&&local===null){
+   const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+   body:JSON.stringify({model:localStorage.getItem('pai_model')||'gpt-4o-mini',messages:[{role:'system',content:'You are Pakistan AI, a helpful assistant for people in Pakistan. Reply in Roman Urdu if user writes Roman Urdu, else English.'},{role:'user',content:q}]})});
+   const j=await r.json();return j.choices?.[0]?.message?.content||('AI engine se jawab nahi aaya: '+(j.error?.message||'unknown error'));
+ }
+ return local??fallback(q);
+}
+function localAnswer(qRaw){
+ const q=qRaw.toLowerCase();
+ // hisaab
+ let m=q.match(/([\d,]+)\s*(?:ka|ki|of)?\s*([\d.]+)\s*%/);if(m&&q.includes('%')){const a=+m[1].replace(/,/g,''),p=+m[2];return `${a.toLocaleString()} ka ${p}% = ${(a*p/100).toLocaleString()} hota hai.`}
+ m=q.replace(/,/g,'').match(/(-?[\d.]+)\s*([+\-*\/x×])\s*(-?[\d.]+)/);
+ if(m&&/(kitna|hisaab|calculate|=|\d\s*[+\-*\/])/.test(q)){const a=+m[1],b=+m[3],op=m[2];const r=op==='+'?a+b:op==='-'?a-b:(op==='/'?a/b:a*b);return `${a} ${op} ${b} = ${(+r.toFixed(4)).toLocaleString()}`}
+ if(/cv|resume/.test(q))return `CV banane ke liye ye maloomat bhejo:\n1. Poora naam\n2. Sheher aur phone number\n3. Taleem (degree, saal)\n4. Tajurba (kaam, company, saal)\n5. Skills\n\nMisal: "Mera naam Ahmed hai, Lahore se hun, B.Com 2022, 2 saal sales ka tajurba, Excel aata hai"\nMain usi waqt saaf CV bana dunga.`;
+ if(/caption|hashtag/.test(q))return `Caption ke liye batao photo/video kis cheez ki hai.\n\nTab tak kuch ready captions:\n🌟 "Mehnat kabhi zaya nahi jati!" #Pakistan #Motivation #Success\n🇵🇰 "Apna Pakistan, apni pehchan!" #PakistanZindabad #ProudPakistani\n💚 "Choti khushiyan, bari yaadein." #Life #Happiness #Pakistan`;
+ if(/business name|dukan ka naam|shop name/.test(q))return `Business ke naam ke ideas:\n1. PakMart\n2. BazaarHub\n3. Apna Store\n4. GreenLeaf Traders\n5. Noor Enterprises\n6. CityPoint\n7. PakDeals\n8. Shaan Traders\n\nBatao business kis cheez ka hai, us hisaab se aur behtar naam dunga.`;
+ if(/letter|darkhwast|application/.test(q))return `Letter likhne ke liye batao:\n1. Kis ko likhna hai? (principal, manager, officer)\n2. Kis kaam ke liye? (chutti, nokri, shikayat)\n3. Tumhara naam aur sheher\n\nMisal: "Principal ko 2 din ki chutti ka letter, mera naam Ali, Karachi"\nMain poora letter likh dunga.`;
+ if(/tarjuma|translate/.test(q)){const dict={'shukriya':'Thank you','assalam o alaikum':'Peace be upon you','kaise ho':'How are you','mera naam':'My name is','pakistan zindabad':'Long live Pakistan','mohabbat':'Love','dost':'Friend','ghar':'Home','paani':'Water','khana':'Food'};
+  for(const k in dict)if(q.includes(k))return `"${k}" ka English tarjuma: "${dict[k]}"`;return `Tarjume ke liye jumla bhejo, misal: "shukriya ka tarjuma karo". Aam alfaaz ka tarjuma main kar dunga.`}
+ if(/capital|darul|islamabad/.test(q))return `Pakistan ka capital Islamabad hai. Ye Margalla Hills ke daaman mein waqay hai aur 1960s mein Karachi ki jagah darul hukoomat bana.`;
+ if(/kashmir/.test(q))return `Kashmir Pakistan ke shumaal mein ek khoobsurat ilaqa hai. Azad Jammu o Kashmir ka capital Muzaffarabad hai. Neelum Valley, Leepa Valley, Pir Chinasi aur Sharda mashhoor sair gahen hain. Kashmir ke log mehmaan nawaz hain aur ilaqa paharon, dariyaon aur sabzay se bhara hai.`;
+ if(/nokri|job|rozgar/.test(q))return `Nokri ke liye mashwara:\n1. Saaf CV banao (main bana dunga, bas maloomat bhejo)\n2. Rozana Rozee.pk aur LinkedIn check karo\n3. Apni skill seekho — computer, English, ya koi hunar\n4. Dukanon aur offices mein khud ja kar bhi poochho\n5. Interview mein saaf kapre, waqt par pohanchna, sach bolna\n\nBatao kis sheher mein aur kis kaam ki nokri chahiye, aur madad karunga.`;
+ if(/taleem|parhai|study|exam|imtihan/.test(q))return `Parhai ke liye mashwara:\n1. Roz ka timetable banao, chhote hison mein parho\n2. Mushkil mazmoon pehle, asaan baad mein\n3. Likha kar yaad karo, sirf parhna kaafi nahi\n4. Mobile door rakho parhai ke waqt\n5. Neend poori karo, dimagh taza rahega\n\nBatao kaunsi class aur mazmoon hai, plan bana dunga.`;
+ if(/karobar|business shuru|dukan/.test(q))return `Karobar shuru karne ke steps:\n1. Pehle dekho logon ko kis cheez ki zaroorat hai\n2. Chhote sarmaye se shuru karo, qarz se bacho\n3. Qeemat sahi rakho, munafa aur kharcha likho\n4. WhatsApp aur Facebook par apne karobar ki tashheer karo\n5. Grahak se acha bartao, yehi asal kamyabi hai\n\nBatao kitna sarmaya hai aur kis sheher mein ho, ideas dunga.`;
+ if(/salam|assalam|hello|hi\b/.test(q))return `Wa Alaikum Assalam! 🇵🇰 Main Pakistan AI hun, Faizan Hashmi ki banayi hui app. CV, letter, caption, business name, hisaab, tarjuma ya Pakistan ki maloomat — jo chahiye poochho.`;
+ if(/tum kaun|aap kaun|owner|malik|kis ne banaya/.test(q))return `Main Pakistan AI hun — Pakistan ka apna AI. Mere Founder & Owner Faizan Hashmi hain. Main Pakistan ke logon ki madad ke liye banaya gaya hun.`;
+ if(/shukriya|thanks/.test(q))return `Khush aamdeed! Aur koi madad chahiye to poochho. 🇵🇰`;
+ return null;
+}
+function fallback(q){return `Samajh gaya, tum ne poochha: "${q}"\n\nAbhi main built-in tools se madad kar sakta hun:\n• CV / letter likhna\n• Caption aur hashtag\n• Business name\n• Hisaab kitab (misal: 5000 ka 15%)\n• Tarjuma\n• Pakistan aur Kashmir ki maloomat\n• Nokri, taleem aur karobar ka mashwara\n\nIn mein se koi cheez likh kar bhejo, foran jawab dunga. Asal AI engine lag jaye to har sawal ka jawab milega.`}
+if(!chats.length)newChat();else render();toggleLang();lang=lang==='ur'?'en':'ur';toggleLang();
+</script></body></html>
